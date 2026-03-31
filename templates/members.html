@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Members - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Members</h2>
+            <p class="page-subtitle">Manage library members</p>
+        </div>
+        <a href="{{ url_for('add_member') }}" class="btn btn-primary" id="btn-add-member">
+            <span>+</span> Add Member
+        </a>
+    </div>
+</div>
+
+<div class="page-body">
+    <!-- Search -->
+    <form method="GET" class="filter-bar" id="member-search-form">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="search" class="form-control" placeholder="Search by name, email or membership ID..."
+                   value="{{ search }}" id="member-search-input">
+        </div>
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+
+    <!-- Members Grid -->
+    {% if members %}
+    <div class="members-grid">
+        {% for member in members %}
+        <a href="{{ url_for('member_detail', member_id=member.id) }}" class="member-card" id="member-card-{{ member.id }}">
+            <div class="member-avatar">{{ member.name[0] }}</div>
+            <div class="member-info">
+                <div class="member-name">{{ member.name }}</div>
+                <div class="member-email">{{ member.email }}</div>
+            </div>
+            <div class="member-stats">
+                <span class="badge {% if member.membership_type == 'Premium' %}badge-warning{% else %}badge-primary{% endif %}">
+                    {{ member.membership_type }}
+                </span>
+                <div class="member-id mt-1">{{ member.membership_id }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">👥</div>
+        <p class="empty-state-text">No members found</p>
+        <a href="{{ url_for('add_member') }}" class="btn btn-primary">+ Add First Member</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

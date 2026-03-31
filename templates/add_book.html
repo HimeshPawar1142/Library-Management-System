@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Add Book - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Add New Book</h2>
+            <p class="page-subtitle">Add a new book to the library catalogue</p>
+        </div>
+        <a href="{{ url_for('books_list') }}" class="btn btn-outline">← Back to Books</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card" style="max-width: 700px;">
+        <form method="POST" action="{{ url_for('add_book') }}" id="add-book-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="title">Title *</label>
+                    <input type="text" name="title" id="title" class="form-control" placeholder="Book title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="author">Author *</label>
+                    <input type="text" name="author" id="author" class="form-control" placeholder="Author name" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="isbn">ISBN *</label>
+                    <input type="text" name="isbn" id="isbn" class="form-control" placeholder="978-XXXXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="genre">Genre *</label>
+                    <select name="genre" id="genre" class="form-control" required>
+                        <option value="">Select genre</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Classic Fiction">Classic Fiction</option>
+                        <option value="Dystopian Fiction">Dystopian Fiction</option>
+                        <option value="Science Fiction">Science Fiction</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Mystery">Mystery</option>
+                        <option value="Science">Science</option>
+                        <option value="History">History</option>
+                        <option value="Biography">Biography</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Philosophy">Philosophy</option>
+                        <option value="Psychology">Psychology</option>
+                        <option value="Poetry">Poetry</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="publisher">Publisher</label>
+                    <input type="text" name="publisher" id="publisher" class="form-control" placeholder="Publisher name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="year_published">Year Published</label>
+                    <input type="number" name="year_published" id="year_published" class="form-control" value="2024" min="0" max="2030">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="total_copies">Total Copies</label>
+                    <input type="number" name="total_copies" id="total_copies" class="form-control" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="shelf_location">Shelf Location</label>
+                    <input type="text" name="shelf_location" id="shelf_location" class="form-control" placeholder="e.g. A-01">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Description</label>
+                <textarea name="description" id="description" class="form-control" placeholder="Brief description of the book"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="cover_color">Cover Color</label>
+                <input type="color" name="cover_color" id="cover_color" class="form-control" value="#6C63FF" style="width: 80px;">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submit-add-book">📚 Add Book</button>
+                <a href="{{ url_for('books_list') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

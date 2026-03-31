@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Book Details</h2>
+            <p class="page-subtitle">{{ book.genre }} • Added {{ book.date_added.strftime('%d %b %Y') }}</p>
+        </div>
+        <a href="{{ url_for('books_list') }}" class="btn btn-outline">← Back to Books</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <!-- Book Detail Header -->
+    <div class="detail-header">
+        <div class="detail-cover" style="background: linear-gradient(135deg, {{ book.cover_color }}33, {{ book.cover_color }}66);">
+            <span class="detail-cover-icon">📖</span>
+        </div>
+        <div class="detail-info">
+            <h1 class="detail-title">{{ book.title }}</h1>
+            <p class="detail-author">by {{ book.author }}</p>
+
+            <div class="detail-meta-grid">
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">ISBN</div>
+                    <div class="detail-meta-value">{{ book.isbn }}</div>
+                </div>
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">Genre</div>
+                    <div class="detail-meta-value">{{ book.genre }}</div>
+                </div>
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">Publisher</div>
+                    <div class="detail-meta-value">{{ book.publisher or 'N/A' }}</div>
+                </div>
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">Year</div>
+                    <div class="detail-meta-value">{{ book.year_published }}</div>
+                </div>
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">Shelf</div>
+                    <div class="detail-meta-value">{{ book.shelf_location or 'N/A' }}</div>
+                </div>
+                <div class="detail-meta-item">
+                    <div class="detail-meta-label">Availability</div>
+                    <div class="detail-meta-value">
+                        {% if book.is_available %}
+                            <span class="badge badge-success">{{ book.available_copies }}/{{ book.total_copies }} Available</span>
+                        {% else %}
+                            <span class="badge badge-danger">All Copies Issued</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if book.description %}
+            <p class="detail-description">{{ book.description }}</p>
+            {% endif %}
+
+            <div class="detail-actions">
+                {% if book.is_available %}
+                    <a href="{{ url_for('issue_book') }}" class="btn btn-success" id="btn-issue-this">📤 Issue This Book</a>
+                {% endif %}
+                <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-outline" id="btn-edit-book">✏️ Edit</a>
+                <form method="POST" action="{{ url_for('delete_book', book_id=book.id) }}" class="delete-form" style="display: inline;">
+                    <button type="submit" class="btn btn-danger btn-sm" id="btn-delete-book">🗑️ Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue History -->
+    <div class="card mt-3">
+        <div class="card-header">
+            <h3 class="card-title">📋 Issue History</h3>
+        </div>
+
+        {% if issue_history %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issue_history %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('member_detail', member_id=issue.member.id) }}">{{ issue.member.name }}</a>
+                        </td>
+                        <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ issue.due_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+                        <td>
+                            {% if issue.is_returned %}
+                                <span class="badge badge-success">Returned</span>
+                            {% elif issue.is_overdue %}
+                                <span class="badge badge-danger">Overdue ({{ issue.days_overdue }}d)</span>
+                            {% else %}
+                                <span class="badge badge-info">Issued</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if issue.fine_amount > 0 %}
+                                <span class="text-warning">₹{{ "%.2f"|format(issue.fine_amount) }}</span>
+                            {% elif issue.is_overdue %}
+                                <span class="text-danger">₹{{ "%.2f"|format(issue.calculated_fine) }}</span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p class="empty-state-text">No issue history for this book</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

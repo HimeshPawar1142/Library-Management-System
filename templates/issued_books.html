@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Issued Books - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Issued Books</h2>
+            <p class="page-subtitle">Track all book issues and returns</p>
+        </div>
+        <a href="{{ url_for('issue_book') }}" class="btn btn-primary" id="btn-new-issue">
+            <span>📤</span> New Issue
+        </a>
+    </div>
+</div>
+
+<div class="page-body">
+    <!-- Filter Tabs -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <a href="{{ url_for('issued_books', filter='active') }}" 
+               class="filter-btn {% if filter_type == 'active' %}active{% endif %}">🟢 Active</a>
+            <a href="{{ url_for('issued_books', filter='overdue') }}" 
+               class="filter-btn {% if filter_type == 'overdue' %}active{% endif %}">🔴 Overdue</a>
+            <a href="{{ url_for('issued_books', filter='returned') }}" 
+               class="filter-btn {% if filter_type == 'returned' %}active{% endif %}">✅ Returned</a>
+            <a href="{{ url_for('issued_books', filter='all') }}" 
+               class="filter-btn {% if filter_type == 'all' %}active{% endif %}">📋 All</a>
+        </div>
+    </div>
+
+    {% if issues %}
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="data-table" id="issued-books-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td>
+                            <a href="{{ url_for('book_detail', book_id=issue.book.id) }}">
+                                <strong>{{ issue.book.title }}</strong>
+                            </a>
+                            <div class="text-muted" style="font-size: 11px;">{{ issue.book.author }}</div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('member_detail', member_id=issue.member.id) }}">{{ issue.member.name }}</a>
+                            <div class="text-muted" style="font-size: 11px;">{{ issue.member.membership_id }}</div>
+                        </td>
+                        <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+                        <td>
+                            {{ issue.due_date.strftime('%d %b %Y') }}
+                            {% if issue.is_overdue %}
+                                <div style="font-size: 11px; color: var(--accent-danger);">{{ issue.days_overdue }} days overdue</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+                        <td>
+                            {% if issue.is_returned %}
+                                <span class="badge badge-success">Returned</span>
+                            {% elif issue.is_overdue %}
+                                <span class="badge badge-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge badge-info">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if issue.fine_amount > 0 %}
+                                <span class="text-warning">₹{{ "%.2f"|format(issue.fine_amount) }}</span>
+                            {% elif issue.is_overdue %}
+                                <span class="text-danger">₹{{ "%.2f"|format(issue.calculated_fine) }}</span>
+                            {% else %}
+                                ₹0.00
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not issue.is_returned %}
+                            <form method="POST" action="{{ url_for('return_book', issue_id=issue.id) }}" class="return-form" style="display:inline;">
+                                <button type="submit" class="btn btn-success btn-sm" id="return-btn-{{ issue.id }}">Return</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <p class="empty-state-text">
+            {% if filter_type == 'overdue' %}
+                No overdue books — great work! 🎉
+            {% elif filter_type == 'returned' %}
+                No returned books yet
+            {% elif filter_type == 'active' %}
+                No active issues
+            {% else %}
+                No issue records found
+            {% endif %}
+        </p>
+        <a href="{{ url_for('issue_book') }}" class="btn btn-primary">📤 Issue a Book</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

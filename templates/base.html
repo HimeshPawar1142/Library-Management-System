@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Library Management System - Manage books, members, and issue/return tracking">
+    <title>{% block title %}Library Manager{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon">📚</div>
+                    <div class="sidebar-logo-text">
+                        <h1>LibraryOS</h1>
+                        <span>Management System</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Main</div>
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" id="nav-dashboard">
+                    <span class="nav-icon">📊</span>
+                    Dashboard
+                </a>
+
+                <div class="nav-section-title">Catalogue</div>
+                <a href="{{ url_for('books_list') }}" class="nav-link {% if request.endpoint in ['books_list', 'book_detail', 'add_book', 'edit_book'] %}active{% endif %}" id="nav-books">
+                    <span class="nav-icon">📖</span>
+                    Books
+                </a>
+                <a href="{{ url_for('members_list') }}" class="nav-link {% if request.endpoint in ['members_list', 'member_detail', 'add_member'] %}active{% endif %}" id="nav-members">
+                    <span class="nav-icon">👥</span>
+                    Members
+                </a>
+
+                <div class="nav-section-title">Transactions</div>
+                <a href="{{ url_for('issue_book') }}" class="nav-link {% if request.endpoint == 'issue_book' %}active{% endif %}" id="nav-issue">
+                    <span class="nav-icon">📤</span>
+                    Issue Book
+                </a>
+                <a href="{{ url_for('issued_books') }}" class="nav-link {% if request.endpoint == 'issued_books' %}active{% endif %}" id="nav-issued">
+                    <span class="nav-icon">📋</span>
+                    Issued Books
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>LibraryOS v1.0</span>
+                <div class="offline-badge">Offline Ready</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <span>{% if category == 'success' %}✅{% else %}⚠️{% endif %}</span>
+                                {{ message }}
+                                <button class="flash-close" aria-label="Close">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

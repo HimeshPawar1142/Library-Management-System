@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Add Member - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Add New Member</h2>
+            <p class="page-subtitle">Register a new library member</p>
+        </div>
+        <a href="{{ url_for('members_list') }}" class="btn btn-outline">← Back to Members</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="card" style="max-width: 600px;">
+        <form method="POST" action="{{ url_for('add_member') }}" id="add-member-form">
+            <div class="form-group">
+                <label class="form-label" for="name">Full Name *</label>
+                <input type="text" name="name" id="name" class="form-control" placeholder="Enter full name" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email *</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone</label>
+                    <input type="tel" name="phone" id="phone" class="form-control" placeholder="Mobile number">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="membership_type">Membership Type</label>
+                <select name="membership_type" id="membership_type" class="form-control">
+                    <option value="Standard">Standard</option>
+                    <option value="Premium">Premium</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submit-add-member">👤 Add Member</button>
+                <a href="{{ url_for('members_list') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

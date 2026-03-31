@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Member Profile</h2>
+            <p class="page-subtitle">{{ member.membership_id }}</p>
+        </div>
+        <a href="{{ url_for('members_list') }}" class="btn btn-outline">← Back to Members</a>
+    </div>
+</div>
+
+<div class="page-body">
+    <!-- Member Info Card -->
+    <div class="card mb-3">
+        <div class="detail-header" style="margin-bottom: 0;">
+            <div class="member-avatar" style="width: 80px; height: 80px; font-size: 32px;">{{ member.name[0] }}</div>
+            <div class="detail-info">
+                <h1 class="detail-title" style="font-size: 24px;">{{ member.name }}</h1>
+                <p class="detail-author">{{ member.email }}</p>
+
+                <div class="detail-meta-grid" style="max-width: 500px;">
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Membership ID</div>
+                        <div class="detail-meta-value">{{ member.membership_id }}</div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Type</div>
+                        <div class="detail-meta-value">
+                            <span class="badge {% if member.membership_type == 'Premium' %}badge-warning{% else %}badge-primary{% endif %}">
+                                {{ member.membership_type }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Phone</div>
+                        <div class="detail-meta-value">{{ member.phone or 'N/A' }}</div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Joined</div>
+                        <div class="detail-meta-value">{{ member.date_joined.strftime('%d %b %Y') }}</div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Active Issues</div>
+                        <div class="detail-meta-value">{{ member.active_issues_count }}</div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-label">Status</div>
+                        <div class="detail-meta-value">
+                            <span class="badge badge-success">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrowing History -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📋 Borrowing History</h3>
+        </div>
+
+        {% if issue_history %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issue_history %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('book_detail', book_id=issue.book.id) }}">{{ issue.book.title }}</a>
+                        </td>
+                        <td>{{ issue.issue_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ issue.due_date.strftime('%d %b %Y') }}</td>
+                        <td>{{ issue.return_date.strftime('%d %b %Y') if issue.return_date else '—' }}</td>
+                        <td>
+                            {% if issue.is_returned %}
+                                <span class="badge badge-success">Returned</span>
+                            {% elif issue.is_overdue %}
+                                <span class="badge badge-danger">Overdue ({{ issue.days_overdue }}d)</span>
+                            {% else %}
+                                <span class="badge badge-info">Issued</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if issue.fine_amount > 0 %}
+                                <span class="text-warning">₹{{ "%.2f"|format(issue.fine_amount) }}</span>
+                            {% elif issue.is_overdue %}
+                                <span class="text-danger">₹{{ "%.2f"|format(issue.calculated_fine) }}</span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not issue.is_returned %}
+                            <form method="POST" action="{{ url_for('return_book', issue_id=issue.id) }}" class="return-form" style="display:inline;">
+                                <button type="submit" class="btn btn-success btn-sm">Return</button>
+                            </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p class="empty-state-text">No borrowing history</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

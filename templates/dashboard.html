@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - LibraryOS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <div>
+            <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open');">☰</button>
+            <h2 class="page-title">Dashboard</h2>
+            <p class="page-subtitle">Welcome back! Here's your library overview.</p>
+        </div>
+        <a href="{{ url_for('add_book') }}" class="btn btn-primary" id="btn-add-book">
+            <span>+</span> Add New Book
+        </a>
+    </div>
+</div>
+
+<div class="page-body">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card purple">
+            <div class="stat-icon">📚</div>
+            <div class="stat-value" data-target="{{ total_books }}">0</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" data-target="{{ total_available }}">0</div>
+            <div class="stat-label">Available Copies</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" data-target="{{ total_members }}">0</div>
+            <div class="stat-label">Members</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">📤</div>
+            <div class="stat-value" data-target="{{ total_issued }}">0</div>
+            <div class="stat-label">Currently Issued</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">⏰</div>
+            <div class="stat-value" data-target="{{ overdue_count }}">0</div>
+            <div class="stat-label">Overdue Books</div>
+        </div>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- Recent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📋 Recent Activity</h3>
+                <a href="{{ url_for('issued_books') }}" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="activity-list">
+                {% for issue in recent_issues %}
+                <div class="activity-item">
+                    <div class="activity-icon {% if issue.is_returned %}returned{% elif issue.is_overdue %}overdue{% else %}issued{% endif %}">
+                        {% if issue.is_returned %}✓{% elif issue.is_overdue %}!{% else %}→{% endif %}
+                    </div>
+                    <div class="activity-info">
+                        <div class="activity-text">
+                            <strong>{{ issue.book.title }}</strong>
+                            {% if issue.is_returned %}
+                                returned by {{ issue.member.name }}
+                            {% else %}
+                                issued to {{ issue.member.name }}
+                            {% endif %}
+                        </div>
+                        <div class="activity-time">
+                            {{ issue.issue_date.strftime('%d %b %Y') }}
+                            {% if issue.is_overdue %}
+                                <span class="badge badge-danger" style="margin-left: 6px;">Overdue</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not recent_issues %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p class="empty-state-text">No activity yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Genre Distribution -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📊 Genre Distribution</h3>
+            </div>
+            <div class="genre-bar-list">
+                {% set max_count = genres | map(attribute=1) | max if genres else 1 %}
+                {% for genre_name, count in genres %}
+                <div class="genre-bar-item">
+                    <div class="genre-bar-label">{{ genre_name }}</div>
+                    <div class="genre-bar-track">
+                        <div class="genre-bar-fill" data-width="{{ (count / max_count * 100) | int }}" style="width: 0%;"></div>
+                    </div>
+                    <div class="genre-bar-count">{{ count }}</div>
+                </div>
+                {% endfor %}
+
+                {% if not genres %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📊</div>
+                    <p class="empty-state-text">No books added yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
